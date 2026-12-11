@@ -100,15 +100,7 @@ namespace SAV_client
                 };
             }
 
-            // Seuls les agents et les administrateurs peuvent utiliser l'application
-            if (role != "agent" && role != "admin")
-            {
-                return new ResultatConnexion
-                {
-                    Succes = false,
-                    MessageErreur = "Accès réservé au personnel SAV."
-                };
-            }
+            // Les clients accèdent à leur espace personnel ; les agents et administrateurs à l’espace SAV.
 
             // Connexion réussie : on remet le compteur à zéro
             ReinitialiserTentatives(idUtilisateur);

@@ -1,3 +1,7 @@
 <Solution>
+  <Folder Name="/Éléments de solution/">
+    <File Path="FenetresPremium.cs" />
+    <File Path="FonctionsPremium.cs" />
+  </Folder>
   <Project Path="SAV_client/SAV_client.csproj" />
 </Solution>

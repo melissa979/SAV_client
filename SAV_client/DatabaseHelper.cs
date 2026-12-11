@@ -12,8 +12,8 @@ namespace SAV_client
     public static class DatabaseHelper
     {
         // La base de données sera créée dans le dossier de l'exécutable (bin/Debug/net8.0-windows/)
-        private static readonly string DbPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "sav.db");
-        public static readonly string ConnectionString = $"Data Source={DbPath}";
+        public static string CheminBase => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "sav.db");
+        public static string ConnectionString => $"Data Source={CheminBase}";
 
         /// <summary>
         /// Crée le fichier sav.db et toutes les tables si elles n'existent pas encore.
@@ -48,8 +48,8 @@ namespace SAV_client
             cmd.Parameters.AddWithValue("@hash", Hasher("Test1234!"));
             cmd.CommandText = @"
         INSERT INTO utilisateur (nom, prenom, email, motDePasseHash, role) VALUES
-            ('Admin',   'Alice',  'admin@sav.fr',   @hash, 'admin'),
-            ('Martin',  'Paul',   'agent@sav.fr',   @hash, 'agent'),
+            ('Admin',   'Alice',  'admin@lumoura.fr',   @hash, 'admin'),
+            ('Martin',  'Paul',   'agent@lumoura.fr',   @hash, 'agent'),
             ('Durand',  'Sophie', 'sophie@mail.fr', @hash, 'client'),
             ('Bernard', 'Lucas',  'lucas@mail.fr',  @hash, 'client');
 
@@ -58,13 +58,13 @@ namespace SAV_client
             ('2026-09-05 14:30:00', 149.00, 'Livrée', 4);
 
         INSERT INTO sav_motif (libelle, prioriteDefaut, delaiReponseH, categorieGenerique, boutique) VALUES
-            ('Produit défectueux', 'P1', 24, 'Qualité',   'commun'),
-            ('Colis non reçu',     'P1', 24, 'Livraison', 'commun'),
-            ('Erreur de taille',   'P2', 48, 'Commande',  'EclatOr');
+            ('Flacon endommagé', 'P1', 4, 'Produit endommagé / défectueux', 'Lumoura'),
+            ('Colis perdu ou non reçu', 'P1', 4, 'Colis perdu / non reçu', 'Lumoura'),
+            ('Erreur de référence', 'P2', 12, 'Erreur de référence livrée', 'Lumoura');
 
         INSERT INTO sav_ticket (reference, description, statut, priorite, dateCreation, idUtilisateur, idCommande, idMotif) VALUES
-            ('SAV-2026-0001', 'Le fermoir du collier est cassé.', 'Ouvert', 'P1', '2026-09-20 10:30:00', 3, 1, 1),
-            ('SAV-2026-0002', 'Bague trop petite, échange souhaité.', 'En cours', 'P2', '2026-09-22 16:00:00', 4, 2, 3);
+            ('SAV-2026-0001', 'Le flacon reçu est endommagé.', 'Ouvert', 'P1', '2026-09-20 10:30:00', 3, 1, 1),
+            ('SAV-2026-0002', 'Le parfum reçu ne correspond pas à la commande.', 'En cours', 'P2', '2026-09-22 16:00:00', 4, 2, 3);
     ";
             cmd.ExecuteNonQuery();
             tx.Commit();
@@ -80,7 +80,7 @@ namespace SAV_client
 
             using var createCmd = connection.CreateCommand();
             createCmd.CommandText = @"
-                -- Table existante côté boutique (Lumoura / Éclat d'Or)
+                -- Table existante côté boutique Lumoura
                 CREATE TABLE IF NOT EXISTS utilisateur (
                     idUtilisateur   INTEGER PRIMARY KEY AUTOINCREMENT,
                     nom             TEXT NOT NULL,
@@ -113,7 +113,7 @@ namespace SAV_client
                     delaiReponseH       INTEGER NOT NULL,
                     actif               INTEGER NOT NULL DEFAULT 1,
                     categorieGenerique  TEXT,
-                    boutique            TEXT NOT NULL CHECK (boutique IN ('Lumoura','EclatOr','commun'))
+                    boutique            TEXT NOT NULL CHECK (boutique IN ('Lumoura'))
                 );
 
                 CREATE TABLE IF NOT EXISTS sav_ticket (
@@ -182,6 +182,31 @@ namespace SAV_client
                 );
             ";
             createCmd.ExecuteNonQuery();
+
+            // Migration non destructive : les anciens motifs restent présents et sont rattachés à Lumoura.
+            using (var migration = connection.CreateCommand())
+            {
+                migration.CommandText = @"
+                    UPDATE sav_motif SET boutique = 'Lumoura' WHERE boutique IS NULL OR boutique <> 'Lumoura';
+                    CREATE TABLE IF NOT EXISTS sav_audit (
+                        idAudit INTEGER PRIMARY KEY AUTOINCREMENT,
+                        idUtilisateur INTEGER NULL,
+                        action TEXT NOT NULL,
+                        details TEXT NULL,
+                        dateAction TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        FOREIGN KEY (idUtilisateur) REFERENCES utilisateur(idUtilisateur)
+                    );
+                    CREATE TABLE IF NOT EXISTS sav_note_interne (
+                        idNote INTEGER PRIMARY KEY AUTOINCREMENT,
+                        idTicket INTEGER NOT NULL,
+                        idUtilisateur INTEGER NOT NULL,
+                        contenu TEXT NOT NULL,
+                        dateCreation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        FOREIGN KEY (idTicket) REFERENCES sav_ticket(idTicket) ON DELETE CASCADE,
+                        FOREIGN KEY (idUtilisateur) REFERENCES utilisateur(idUtilisateur)
+                    );";
+                migration.ExecuteNonQuery();
+            }
             AppliquerMigrations(connection);
         }
         /// <summary>Ajoute les colonnes nécessaires si elles n'existent pas encore (sécurité + cahier des charges).</summary>

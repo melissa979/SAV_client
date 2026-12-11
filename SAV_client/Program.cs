@@ -12,6 +12,8 @@ namespace SAV_client
 
             DatabaseHelper.InitialiserBaseDeDonnees();
             DatabaseHelper.InsererDonneesDeTest();
+            PremiumServices.CreerSauvegardeAutomatique();
+            PremiumServices.Journaliser("Démarrage de l'application", "Lumoura SAV");
 
             // Boucle : après une déconnexion, l'écran de connexion réapparaît
             while (true)
@@ -24,13 +26,17 @@ namespace SAV_client
                     }
                 }
 
-                using var principal = new Form1();
-                Application.Run(principal);
-
-                // Fermeture simple de la fenêtre = on quitte ; bouton « Se déconnecter » = on recommence
-                if (!principal.DeconnexionDemandee)
+                if (Session.Courant?.Role == "client")
                 {
-                    return;
+                    using var espaceClient = new FormClient();
+                    Application.Run(espaceClient);
+                    if (!espaceClient.DeconnexionDemandee) return;
+                }
+                else
+                {
+                    using var principal = new Form1();
+                    Application.Run(principal);
+                    if (!principal.DeconnexionDemandee) return;
                 }
 
                 Session.Courant = null;

@@ -66,7 +66,7 @@ namespace SAV_client
             });
             contenu.Controls.Add(new Label
             {
-                Text = "Saisie d'une réclamation reçue d'un client (e-mail, téléphone, boutique).",
+                Text = "Saisie d'une réclamation reçue d'un client (e-mail, téléphone ou point de vente).",
                 ForeColor = CTexteSec,
                 AutoSize = true,
                 Margin = new Padding(0, 0, 0, 6)
@@ -175,12 +175,12 @@ namespace SAV_client
                     }
                 }
 
-                // Motifs actifs proposés pour cette boutique (Éclat d'Or) + motifs communs
+                // Motifs actifs du référentiel Lumoura
                 using (var c = cn.CreateCommand())
                 {
                     c.CommandText = @"SELECT idMotif, libelle, prioriteDefaut, delaiReponseH
                                       FROM sav_motif
-                                      WHERE actif = 1 AND boutique IN ('commun','EclatOr')
+                                      WHERE actif = 1
                                       ORDER BY libelle";
                     using var r = c.ExecuteReader();
                     while (r.Read())

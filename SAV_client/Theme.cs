@@ -1,36 +1,66 @@
-﻿using System.Drawing.Drawing2D;
+﻿using System;
 using System.ComponentModel;
-using System.IO;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Windows.Forms;
 
 namespace SAV_client
 {
+    /// <summary>Palette centralisée de l'application Lumoura. Les alias historiques évitent les régressions.</summary>
     public static class Theme
     {
-        public static readonly Color Or = Color.FromArgb(212, 175, 106);  // or clair
-        public static readonly Color OrClair = Color.FromArgb(230, 200, 140);
-        public static readonly Color Noir = Color.FromArgb(61, 43, 31);     // marron chocolat
-        public static readonly Color BrunSatine = Color.FromArgb(90, 70, 50);     // brun satiné
-        public static readonly Color Ivoire = Color.FromArgb(240, 230, 214);
-        public static readonly Color Texte = Color.FromArgb(61, 43, 31);
-        public static readonly Color TexteSecondaire = Color.FromArgb(130, 110, 90);
-        public static readonly Color Erreur = Color.FromArgb(180, 60, 50);
+        public static readonly Color Ivoire = ColorTranslator.FromHtml("#FAF7F2");
+        public static readonly Color Anthracite = ColorTranslator.FromHtml("#1A1830");
+        public static readonly Color OrChampagne = ColorTranslator.FromHtml("#C9A961");
+        public static readonly Color GrisChaud = ColorTranslator.FromHtml("#6F6A78");
+        public static readonly Color BordureSable = ColorTranslator.FromHtml("#E6DFD2");
+        public static readonly Color BlancCasse = ColorTranslator.FromHtml("#FFFDF9");
+        public static readonly Color BeigeSable = ColorTranslator.FromHtml("#E9DFD0");
+        public static readonly Color OrClair = ColorTranslator.FromHtml("#E8D39B");
+        public static readonly Color Succes = ColorTranslator.FromHtml("#5A9271");
+        public static readonly Color Alerte = ColorTranslator.FromHtml("#C58A3A");
+        public static readonly Color Danger = ColorTranslator.FromHtml("#B95C5C");
 
-        public static readonly Font Titre = new("Georgia", 26f, FontStyle.Regular);
-        public static readonly Font Normal = new("Segoe UI", 10f);
+        // Surfaces sombres conservées pour les écrans existants, afin d'assurer une migration progressive.
+        public static readonly Color FondSombre = ColorTranslator.FromHtml("#0F0D0B");
+        public static readonly Color SurfaceSombre = ColorTranslator.FromHtml("#1A1714");
+        public static readonly Color CarteSombre = ColorTranslator.FromHtml("#221E1A");
+        public static readonly Color BordureSombre = ColorTranslator.FromHtml("#3A332B");
+        public static readonly Color TexteClair = ColorTranslator.FromHtml("#F5EFE6");
+
+        // Compatibilité avec les contrôles déjà présents dans le projet.
+        public static readonly Color Or = OrChampagne;
+        public static readonly Color Noir = Anthracite;
+        public static readonly Color BrunSatine = BeigeSable;
+        public static readonly Color Texte = TexteClair;
+        public static readonly Color TexteSecondaire = GrisChaud;
+        public static readonly Font Titre = new("Georgia", 18f, FontStyle.Bold);
+        public static readonly Font Normal = new("Segoe UI", 10f, FontStyle.Regular);
         public static readonly Font Gras = new("Segoe UI", 10f, FontStyle.Bold);
+        public static readonly Font Corps = Normal;
+        public static readonly Font Petit = new("Segoe UI", 9f, FontStyle.Regular);
+        public static readonly Color Erreur = Danger;
+
+        public static Color Interpoler(Color debut, Color fin, float progression)
+        {
+            progression = Math.Clamp(progression, 0f, 1f);
+            int r = debut.R + (int)((fin.R - debut.R) * progression);
+            int g = debut.G + (int)((fin.G - debut.G) * progression);
+            int b = debut.B + (int)((fin.B - debut.B) * progression);
+            return Color.FromArgb(r, g, b);
+        }
     }
 
-    /// <summary>Panneau de gauche : dégradé sombre, cercles dorés, nom de la marque.</summary>
     public class PanneauMarque : Panel
     {
         [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string NomMarque { get; set; } = "ÉCLAT D'OR";
+        public string NomMarque { get; set; } = "LUMOURA";
 
         [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string SousTitre { get; set; } = "SERVICE APRÈS-VENTE";
 
         [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string Slogan { get; set; } = "Le raffinement d'un bijou mérite un service irréprochable.";
+        public string Slogan { get; set; } = "Le raffinement d'un parfum mérite un service irréprochable.";
 
         [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string PiedDePage { get; set; } = "Connexion sécurisée\nVos données sont protégées.";
@@ -49,7 +79,7 @@ namespace SAV_client
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
-            string cheminImage = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "images", "bijou.jpg");
+            string cheminImage = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "images", "parfum.jpg");
 
             if (File.Exists(cheminImage))
             {

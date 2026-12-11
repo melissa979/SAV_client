@@ -4,6 +4,12 @@
     <Compile Update="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="FormClient.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FormClientNouveauTicket.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Update="FormConnexion.cs">
       <SubType>Form</SubType>
     </Compile>

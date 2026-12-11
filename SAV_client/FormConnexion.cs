@@ -57,7 +57,7 @@
 
         private void ConstruireInterface()
         {
-            Text = "Éclat d'Or – Connexion";
+            Text = "Lumoura – Connexion";
             BarreSombre.Appliquer(this);
             ClientSize = new Size(820, 520);
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -139,13 +139,8 @@
 
             var user = resultat.Utilisateur;
 
-            if (user.Role == "client")
-            {
-                lblErreur.Text = "Accès réservé aux agents et administrateurs.";
-                return;
-            }
-
             Session.Courant = user;
+            PremiumServices.Journaliser("Connexion", $"{user.Email} ({user.Role})", user.IdUtilisateur);
             DialogResult = DialogResult.OK;
         }
     }
